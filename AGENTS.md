@@ -25,12 +25,26 @@ make test-ui        # UI agent only
 make test-llm       # eval agent only, heuristic demo mode (no key)
 make test-llm-real  # eval agent with real LLM judge (needs LLM_API_KEY)
 make test-unit      # pytest (unit + integration)
-make lint           # ruff + tsc
+make lint           # ruff + tsc + code-map link check
+make codemap-fix    # repair file:line links after a refactor
 make mlflow         # dashboard at http://127.0.0.1:5000
 ```
 
 Run `make lint test-unit` before declaring Python work done; run `make test-ui` after any change to
 the frontend or the UI agent; run `make test-all` before finishing any cross-cutting change.
+
+## QA lifecycle roles
+
+The repo models a QA team. Each role has a definition in `.claude/agents/<role>.md` (readable by any
+tool, not only Claude) and uses procedures from `.claude/skills/<skill>/SKILL.md`:
+
+`requirements-analyst` → `test-planner` → `test-case-designer` → `automation-engineer` →
+`test-runner` → `bug-hunter` → `code-reviewer`, plus `llm-eval-engineer` and `mlflow-analyst`.
+Their outputs live in `docs/qa/` (requirements, test plan, test cases with traceability, bug reports).
+
+**Navigation rule:** before searching the codebase, open `.claude/skills/codebase-map/SKILL.md`. It maps
+symptoms and features to exact `file#Lstart-Lend` links, verified in CI by `scripts/check_codemap.py`.
+If you move code those links point to, run `make codemap-fix`.
 
 ## Architecture rules
 

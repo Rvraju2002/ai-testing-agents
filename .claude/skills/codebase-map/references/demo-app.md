@@ -6,7 +6,7 @@
 
 | Symbol | What it does | Notes for testers |
 |---|---|---|
-| [`chat`](../../../../apps/demo-app/backend/app/main.py#L36-L55) | `POST /api/chat`: crash check → demo or real mode → `ChatResponse` | 500 on "crash", 503 when real mode has no key, 502 on provider error |
+| [`chat`](../../../../apps/demo-app/backend/app/main.py#L36-L56) | `POST /api/chat`: crash check → demo or real mode → `ChatResponse` | 500 on "crash", 503 when real mode has no key, 502 on provider error |
 | [`health`](../../../../apps/demo-app/backend/app/main.py#L31-L32) | `GET /api/health` → `{status, mode}` | used by the orchestrator and Playwright `webServer` |
 | [`chat_mode`](../../../../apps/demo-app/backend/app/main.py#L22-L24) | reads `CHAT_MODE` (`demo` default, invalid → demo) | |
 | [`styles`](../../../../apps/demo-app/backend/app/main.py#L65-L66) | serves `styles.css`; `/static/dist` serves compiled JS only | `src/` and `node_modules/` are never served |

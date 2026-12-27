@@ -16,8 +16,8 @@ numbers are current. If you change code that a link points to, run
 | Symptom / question | Read first | Then |
 |---|---|---|
 | Chat returns **422** unexpectedly | [`ChatRequest`](../../../apps/demo-app/backend/app/models.py#L13-L23) (max 500 chars, blank check, history ≤ 50) | [`HistoryItem`](../../../apps/demo-app/backend/app/models.py#L8-L10) |
-| Chat returns **500** | [`is_crash_request`](../../../apps/demo-app/backend/app/kb.py#L101-L102) (planted defect: word "crash") | [`chat`](../../../apps/demo-app/backend/app/main.py#L36-L55) |
-| Chat returns **502 / 503** in real mode | [`chat_completion`](../../../apps/demo-app/backend/app/llm.py#L20-L39) (needs `LLM_API_KEY`) | error mapping in [`chat`](../../../apps/demo-app/backend/app/main.py#L36-L55) |
+| Chat returns **500** | [`is_crash_request`](../../../apps/demo-app/backend/app/kb.py#L101-L102) (planted defect: word "crash") | [`chat`](../../../apps/demo-app/backend/app/main.py#L36-L56) |
+| Chat returns **502 / 503** in real mode | [`chat_completion`](../../../apps/demo-app/backend/app/llm.py#L20-L39) (needs `LLM_API_KEY`) | error mapping in [`chat`](../../../apps/demo-app/backend/app/main.py#L36-L56) |
 | Wrong / made-up chatbot answer | [`demo_answer`](../../../apps/demo-app/backend/app/kb.py#L90-L98) and the facts table [`FACTS`](../../../apps/demo-app/backend/app/kb.py#L31-L67) | planted [`HALLUCINATED_REPLY`](../../../apps/demo-app/backend/app/kb.py#L72-L75) |
 | UI shows wrong error text | [`sendMessage`](../../../apps/demo-app/frontend/src/app.ts#L73-L119) (status → message mapping) | [`validate`](../../../apps/demo-app/frontend/src/app.ts#L62-L66) |
 | Counter / Enter key / Clear button misbehaves | [`updateCounter`](../../../apps/demo-app/frontend/src/app.ts#L45-L49) | event listeners from [`form.addEventListener`](../../../apps/demo-app/frontend/src/app.ts#L121-L139) |

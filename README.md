@@ -20,7 +20,7 @@ $ make test-all
 ================================================================
  AI Testing Agents — overall status: PASSED
 ================================================================
- ui        passed   12.61s  24/24 passed, 0 flaky
+ ui        passed   14.08s  25/25 passed, 0 flaky
  llm       passed    0.05s  11/11 cases as expected, 2 issues detected, judge=heuristic
 
  Combined report: reports/combined_report.md
@@ -39,7 +39,7 @@ $ make test-all
 - [Results](#results): [Playwright](#playwright-ui-test-agent) · [DeepEval](#deepeval-llm-evaluation-agent) · [MLflow](#mlflow-dashboard)
 - [CI/CD](#cicd)
 - [Configuration](#configuration)
-- [Working with AI coding agents](#working-with-ai-coding-agents)
+- [Working with AI coding agents](#working-with-ai-coding-agents): QA-lifecycle agents, skills, codebase map, [worked example](docs/qa/README.md)
 - [Limitations & future work](#known-limitations--future-improvements)
 
 ## Problem
@@ -99,7 +99,7 @@ ai-testing-agents/
 │   ├── llm_eval_agent/       # DeepEval: heuristic + LLM-judged metrics, runner, CLI
 │   └── orchestrator/         # App lifecycle, steps, MLflow tracking, combined report
 ├── evaluations/datasets/     # Golden Q&A set with expected verdicts
-├── tests/{unit,integration}/ # 35 pytest tests for backend, eval agent, orchestrator, MLflow
+├── tests/{unit,integration}/ # 41 pytest tests (+2 expected-fail bug pins)
 ├── docs/                     # Design doc, implementation plan, screenshots, demo video
 ├── .claude/agents/           # Specialist Claude Code subagents
 ├── .github/workflows/        # CI (no secrets) + manual real-LLM evaluation
@@ -115,7 +115,7 @@ ai-testing-agents/
 
 | Agent | Stack | Responsibilities | Output |
 |---|---|---|---|
-| 🎭 **UI Test Agent** | Playwright, TypeScript | 24 tests across smoke/navigation, chatbot flows, form validation (negative + boundary at 500 chars), API integration with mocked 503 / malformed JSON / network failure. Page Object Model, screenshots on failure, traces on retry. **Flaky detection** (fails, then passes on retry) and **failure analysis** that sorts each failure into missing-element / timeout / network / assertion, with a hint. | `reports/ui/summary.json`, HTML report |
+| 🎭 **UI Test Agent** | Playwright, TypeScript | 25 tests (incl. 1 expected-fail bug pin) across smoke/navigation, chatbot flows, form validation (negative + boundary at 500 chars), API integration with mocked 503 / malformed JSON / network failure. Page Object Model, screenshots on failure, traces on retry. **Flaky detection** (fails, then passes on retry) and **failure analysis** that sorts each failure into missing-element / timeout / network / assertion, with a hint. | `reports/ui/summary.json`, HTML report |
 | 🧪 **LLM Evaluation Agent** | Python, DeepEval | Sends a golden dataset to the live chatbot and scores every answer for **answer relevancy, faithfulness, hallucination, and GEval correctness**. Each case declares an `expected_verdict`: good answers must pass, and planted hallucinations **must be caught**. Judge errors are recorded as errors, never as scores. | `reports/llm/eval_results.json`, `eval_report.md` |
 | 📈 **MLflow Tracking** | Python, MLflow | Three experiments: `ui-automation`, `llm-evaluation`, `orchestrator`. Logs params, metrics, per-case tables and artifacts (Playwright HTML report, eval JSON). Runs link both ways across experiments through tags. | MLflow runs |
 | 🧭 **Test Orchestrator** | Python | Starts the app (or reuses one already running) → UI agent → eval agent → MLflow → combined report. **Each step is isolated:** a crash becomes `status=error`, later steps still run, and earlier results are never lost. Exit code 0 only when everything passed. | `reports/combined_report.md` |
@@ -147,7 +147,7 @@ sequenceDiagram
     O->>F: start run in "orchestrator"
     O->>A: health check → start if needed
     O->>U: npx playwright test (PW_REPORT_DIR)
-    U->>A: 24 browser tests (+ mocked failures)
+    U->>A: 25 browser tests (+ mocked failures)
     U-->>O: results.json → summary.json (totals, flaky, failure categories)
     O->>F: run in "ui-automation" (tag orchestrator_run_id)
     O->>E: run_evaluation(mode)
@@ -178,7 +178,7 @@ make mlflow       # open http://127.0.0.1:5000
 | `make test-llm` | LLM Evaluation Agent, demo mode (no key) |
 | `make test-llm-real` | LLM Evaluation Agent with a real LLM judge (needs `LLM_API_KEY`) |
 | `make test-all` | Full pipeline: the command CI runs |
-| `make test-unit` | 35 pytest unit + integration tests |
+| `make test-unit` | 41 pytest unit + integration tests, plus 2 `xfail` pins for open bugs |
 | `make lint` | ruff + TypeScript type checks |
 | `make mlflow` | MLflow dashboard |
 | `make showcase` | Re-capture the README screenshots and demo video from live services |
@@ -195,7 +195,7 @@ All screenshots below come from **real local runs** of this repository and were 
 
 ### Playwright UI Test Agent
 
-24 / 24 passing, 0 flaky, ~10 s on a laptop:
+25 / 25 passing (one is an expected failure documenting BUG-001), 0 flaky, ~10 s on a laptop:
 
 ![Playwright HTML report](docs/assets/playwright-report.png)
 
@@ -229,7 +229,7 @@ Demo mode (heuristic judge) on the 11-case golden set. Both planted hallucinatio
 
 Means `[heuristic]`: answer_relevancy **0.8258** · faithfulness **0.8182** · hallucination_score **0.1818** · correctness_score **0.8182**.
 
-**Real LLM judge:** supported through `make test-llm-real` (OpenRouter), but **not yet run for this README**. Results will be added here once a real run has been made. Nothing in this section is simulated.
+**Real LLM judge:** supported through `make test-llm-real` (OpenRouter), but **no real-judge results are published here**. Two attempts were made with the free `nvidia/nemotron-3.5-super-vl:free` model. The first showed that DeepEval 4.x scores `HallucinationMetric` as *agreement* (higher is better), the opposite of the convention used here. That is now handled by the `HallucinationRate` wrapper in [`judge.py`](agents/llm_eval_agent/judge.py), with a unit test. The second attempt hit the free tier's daily request limit (HTTP 429) before it finished. Every case was recorded as an `error` rather than given a made-up score, which is the intended behaviour. Nothing in this section is simulated.
 
 ### MLflow dashboard
 
@@ -259,7 +259,7 @@ orchestrator    ui_passed · llm_passed · *_duration   (+ tags overall_status, 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push and pull request to `main`:
 
 1. Installs uv (Python 3.12), Node 24 and Playwright Chromium.
-2. Runs `make lint` (ruff + tsc) and `make test-unit` (35 tests).
+2. Runs `make lint` (ruff + tsc + code-map links) and `make test-unit` (41 tests + 2 xfail).
 3. Runs `make test-all`: the app, both agents (**demo mode, no API keys**) and MLflow logging.
 4. Writes the combined report and eval table to the **job summary**.
 5. Uploads `reports/` (Playwright HTML report, eval JSON) and the MLflow data as artifacts.
@@ -288,12 +288,26 @@ Copy `.env.example` to `.env`. `.env` is git-ignored.
 The repository is set up to be worked on by AI coding agents as well as people:
 
 - **[AGENTS.md](AGENTS.md)**: architecture, commands, conventions, honesty and security rules for *any* coding agent (Codex, Copilot, Cursor, Gemini, …).
-- **[CLAUDE.md](CLAUDE.md)**: Claude Code specifics: project map, working rules, which subagent to delegate to.
-- **[`.claude/agents/`](.claude/agents)**: four specialist Claude Code subagents with scoped tools:
-  - `ui-test-engineer`: Playwright specs, page objects, flaky-test triage
-  - `llm-eval-engineer`: golden dataset, DeepEval metrics, judge configuration
-  - `mlflow-analyst`: read-only run analysis and regression spotting
-  - `test-orchestrator`: pipeline runs, step-failure diagnosis, CI changes
+- **[CLAUDE.md](CLAUDE.md)**: Claude Code specifics: start-with-the-codebase-map rule, project map, the lifecycle subagent table.
+- **[`.claude/agents/`](.claude/agents)**: nine subagents modelled on a QA team, each defined like a job description (role, inputs, skills, process, handoff, boundaries, definition of done):
+
+| Stage | Agent | Output |
+|---|---|---|
+| 1 | `requirements-analyst` | [requirements](docs/qa/requirements.md): REQ ids, Given/When/Then, open questions |
+| 2 | `test-planner` | [test plan](docs/qa/test-plan.md): risk scores, levels, entry/exit criteria |
+| 3 | `test-case-designer` | [test cases](docs/qa/test-cases.md): TC ids, traceability matrix |
+| 4 | `automation-engineer` | Playwright specs, pytest tests, golden cases |
+| 5 | `test-runner` | pipeline runs, triage, CI |
+| 6 | `bug-hunter` | [bug reports](docs/qa/bug-reports/): reproduced, root-caused to file:line |
+| 7 | `code-reviewer` | file:line review findings + verdict |
+| — | `llm-eval-engineer`, `mlflow-analyst` | DeepEval metrics; MLflow run analysis |
+
+- **[`.claude/skills/`](.claude/skills)**: the procedures the agents follow: `requirements-analysis`, `test-planning`, `test-case-design`, `bug-report`, `code-review`, `run-and-triage`, and **`codebase-map`**.
+
+**The codebase map.** `codebase-map` is a symptom → code index: "chat returns 422 after many messages" → [`ChatRequest`](apps/demo-app/backend/app/models.py) at exact lines. An agent given an issue opens the linked lines directly instead of searching the repo. Every link of the form ``[`symbol`](path#L10-L20)`` in the skills and in `docs/qa/` is checked by [`scripts/check_codemap.py`](scripts/check_codemap.py) as part of `make lint`: the file must exist, the range must fit and the symbol must sit on the start line, so the map cannot silently rot. After a refactor, `make codemap-fix` moves the links.
+
+**The worked example in [`docs/qa/`](docs/qa)** was produced by running the lifecycle agents on this repo's own demo app. It is AI-generated, then reviewed, and kept honest by the same link checker.
+
 - **[`.github/copilot-instructions.md`](.github/copilot-instructions.md)**: points Copilot at the same rules.
 
 ## Known limitations & future improvements

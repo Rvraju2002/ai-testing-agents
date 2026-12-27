@@ -53,3 +53,19 @@ test.describe("Chatbot interactions (positive)", () => {
     await expect(chat.counter).toHaveText("0 / 500");
   });
 });
+
+test.describe("Known bugs (expected to fail until fixed)", () => {
+  // BUG-001 (docs/qa/bug-reports): the UI sends the whole history, the API caps it at 50 items,
+  // so message 27 fails. test.fail() keeps CI green and flips to red once the bug is fixed.
+  test.fail("BUG-001: a conversation keeps working past 26 messages", async ({ page }) => {
+    const chat = new ChatPage(page);
+    await chat.goto();
+    for (let i = 1; i <= 27; i++) {
+      await chat.send("pricing");
+      await expect(chat.botMessages.or(chat.errorBanner).nth(0)).toBeVisible();
+      await expect(chat.sendButton).toBeEnabled();
+    }
+    await expect(chat.errorBanner).toBeHidden();
+    await expect(chat.botMessages).toHaveCount(27);
+  });
+});
