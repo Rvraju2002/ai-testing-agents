@@ -76,6 +76,8 @@ def test_ui_results_logged_to_mlflow_and_linked(tmp_path: Path) -> None:
     parent = runs(uri, "orchestrator")[0]
     assert ui_run.data.tags["orchestrator_run_id"] == parent.info.run_id
     assert parent.data.tags["ui_run_id"] == ui_run.info.run_id
+    experiment = mlflow.get_experiment_by_name("ui-automation")
+    assert experiment.tags["mlflow.experimentKind"] == "custom_model_development"
 
 
 def test_app_start_failure_still_reports(tmp_path: Path) -> None:

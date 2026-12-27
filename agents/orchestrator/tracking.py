@@ -15,6 +15,7 @@ import mlflow
 
 EXPERIMENTS = {"ui": "ui-automation", "llm": "llm-evaluation", "orchestrator": "orchestrator"}
 DEFAULT_TRACKING_URI = "sqlite:///mlruns.db"
+EXPERIMENT_KIND_TAG, EXPERIMENT_KIND = "mlflow.experimentKind", "custom_model_development"
 
 
 def configure(tracking_uri: str | None = None) -> str:
@@ -26,7 +27,11 @@ def configure(tracking_uri: str | None = None) -> str:
 def _experiment_id(key: str) -> str:
     name = EXPERIMENTS[key]
     existing = mlflow.get_experiment_by_name(name)
-    return existing.experiment_id if existing else mlflow.create_experiment(name)
+    experiment_id = existing.experiment_id if existing else mlflow.create_experiment(name)
+    if not existing or EXPERIMENT_KIND_TAG not in existing.tags:
+        # Makes the MLflow 3 UI open these experiments in the runs table (not the GenAI view).
+        mlflow.MlflowClient().set_experiment_tag(experiment_id, EXPERIMENT_KIND_TAG, EXPERIMENT_KIND)
+    return experiment_id
 
 
 def start_orchestrator_run(run_name: str, params: dict[str, Any]) -> str:

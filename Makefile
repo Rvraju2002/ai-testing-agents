@@ -4,7 +4,7 @@ PY := uv run --quiet python -W ignore
 export MLFLOW_DISABLE_AGENT_HINT := 1
 MLFLOW_URI ?= $(or $(MLFLOW_TRACKING_URI),sqlite:///mlruns.db)
 
-.PHONY: help setup build app test-ui test-llm test-llm-real test-all test-unit lint mlflow clean
+.PHONY: help setup build app test-ui test-llm test-llm-real test-all test-unit lint mlflow showcase clean
 
 help:  ## Show available commands
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
@@ -43,6 +43,12 @@ lint:  ## Ruff + TypeScript type checks
 
 mlflow:  ## Open the MLflow dashboard on http://127.0.0.1:5000
 	uv run mlflow ui --backend-store-uri $(MLFLOW_URI) --port 5000
+
+showcase:  ## Re-capture README screenshots + demo video (needs `make app` and `make mlflow` running)
+	cd agents/ui-test-agent && node scripts/capture-showcase.ts ../../docs/assets
+	cd docs/assets && ffmpeg -v error -y -i demo-walkthrough.webm -vf "fps=12,scale=880:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=bayer:bayer_scale=4" demo-walkthrough.gif \
+	  && ffmpeg -v error -y -i demo-walkthrough.webm -c:v libx264 -pix_fmt yuv420p -crf 28 -movflags +faststart demo-walkthrough.mp4 \
+	  && rm demo-walkthrough.webm
 
 clean:  ## Delete generated reports (keeps MLflow history)
 	rm -rf reports
