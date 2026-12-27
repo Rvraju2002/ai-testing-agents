@@ -8,7 +8,7 @@ on:
       model:
         description: "Judge model id (OpenRouter)"
         required: false
-        default: "meta-llama/llama-3.3-70b-instruct:free"
+        default: "z-ai/glm-5.3:free"
 
 permissions:
   contents: read

@@ -277,7 +277,7 @@ Copy `.env.example` to `.env`. `.env` is git-ignored.
 | `APP_URL` | `http://127.0.0.1:8000` | Where the agents find the demo app |
 | `CHAT_MODE` | `demo` | `demo`: deterministic knowledge base · `real`: chatbot answers via the LLM |
 | `LLM_API_KEY` | *(empty)* | OpenRouter (or other OpenAI-compatible) key, needed for real mode only |
-| `LLM_MODEL` | `meta-llama/llama-3.3-70b-instruct:free` | Model for the chatbot and the DeepEval judge |
+| `LLM_MODEL` | `z-ai/glm-5.3:free` | Model for the chatbot and the DeepEval judge |
 | `LLM_BASE_URL` | `https://openrouter.ai/api/v1` | Any OpenAI-compatible endpoint |
 | `MLFLOW_TRACKING_URI` | `sqlite:///mlruns.db` | Local SQLite, or a remote MLflow server |
 

@@ -32,7 +32,7 @@ def chat_completion(message: str, history: list[dict[str, str]], context: list[s
         {"role": "user", "content": message},
     ]
     response = client.chat.completions.create(
-        model=os.getenv("LLM_MODEL", "meta-llama/llama-3.3-70b-instruct:free"),
+        model=os.getenv("LLM_MODEL", "z-ai/glm-5.3:free"),
         messages=messages,  # type: ignore[arg-type]
         temperature=0,
     )

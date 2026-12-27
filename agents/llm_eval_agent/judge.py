@@ -14,7 +14,7 @@ from deepeval.metrics import (
 from deepeval.models import OpenRouterModel
 from deepeval.test_case import SingleTurnParams
 
-DEFAULT_MODEL = "meta-llama/llama-3.3-70b-instruct:free"
+DEFAULT_MODEL = "z-ai/glm-5.3:free"
 
 
 class MissingApiKeyError(RuntimeError):
