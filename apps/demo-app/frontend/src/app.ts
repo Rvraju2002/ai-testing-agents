@@ -109,7 +109,9 @@ async function sendMessage(message: string): Promise<void> {
     history.push({ role: "user", content: message.trim() }, { role: "assistant", content: data.reply });
   } catch (err) {
     typing.remove();
-    showError(err instanceof Error && err.message ? err.message : "Network error. Please try again.");
+    // fetch() rejects with a TypeError when the network/server is unreachable.
+    const networkFailure = err instanceof TypeError || !(err instanceof Error) || !err.message;
+    showError(networkFailure ? "Network error. Please try again." : (err as Error).message);
   } finally {
     sendButton.disabled = false;
     input.focus();
