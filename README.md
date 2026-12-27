@@ -178,7 +178,7 @@ make mlflow       # open http://127.0.0.1:5000
 | `make test-llm` | LLM Evaluation Agent, demo mode (no key) |
 | `make test-llm-real` | LLM Evaluation Agent with a real LLM judge (needs `LLM_API_KEY`) |
 | `make test-all` | Full pipeline: the command CI runs |
-| `make test-unit` | 31 pytest unit + integration tests |
+| `make test-unit` | 35 pytest unit + integration tests |
 | `make lint` | ruff + TypeScript type checks |
 | `make mlflow` | MLflow dashboard |
 | `make showcase` | Re-capture the README screenshots and demo video from live services |
