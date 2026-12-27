@@ -114,3 +114,13 @@ def test_ui_step_passes_absolute_report_dir(tmp_path: Path, monkeypatch: pytest.
 def test_overall_status() -> None:
     assert overall_status([StepResult("a", "passed"), StepResult("b", "failed")]) == "failed"
     assert overall_status([]) == "error"
+
+
+def test_real_mode_without_key_fails_fast(monkeypatch: pytest.MonkeyPatch, capsys) -> None:
+    from agents.orchestrator import __main__ as orch_main
+
+    monkeypatch.delenv("LLM_API_KEY", raising=False)
+    monkeypatch.setattr(orch_main, "load_dotenv", lambda: None)
+    monkeypatch.setattr(orch_main, "orchestrate", lambda *a, **k: pytest.fail("must not start"))
+    assert orch_main.main(["--only", "llm", "--eval-mode", "real"]) == 2
+    assert "LLM_API_KEY" in capsys.readouterr().err

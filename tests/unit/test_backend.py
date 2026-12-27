@@ -71,3 +71,10 @@ def test_real_mode_without_key_returns_503(monkeypatch: pytest.MonkeyPatch) -> N
     monkeypatch.delenv("LLM_API_KEY", raising=False)
     resp = TestClient(app).post("/api/chat", json={"message": "pricing"})
     assert resp.status_code == 503
+
+
+def test_static_serves_only_built_assets(client: TestClient) -> None:
+    assert client.get("/static/styles.css").status_code == 200
+    assert client.get("/static/dist/app.js").status_code == 200
+    for private in ("/static/package.json", "/static/src/app.ts", "/static/node_modules/.package-lock.json"):
+        assert client.get(private).status_code == 404, private

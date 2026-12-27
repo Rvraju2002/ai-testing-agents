@@ -92,6 +92,10 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     for noisy in ("httpx", "alembic", "mlflow"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
+    if args.eval_mode == "real" and args.only in ("all", "llm") and not os.getenv("LLM_API_KEY"):
+        print("ERROR: --eval-mode real needs LLM_API_KEY (an OpenRouter key) in .env. "
+              "Use --eval-mode demo for the key-free heuristic mode.", file=sys.stderr)
+        return 2
 
     status, results = orchestrate(args.only, args.eval_mode, args.app_url, args.reports,
                                   video=args.video)

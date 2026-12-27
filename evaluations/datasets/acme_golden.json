@@ -8,8 +8,12 @@
       "category": "correct",
       "input": "How much does the Pro plan cost?",
       "expected_output": "The Pro plan costs $12 per user per month.",
-      "expected_facts": ["$12 per user per month"],
-      "context": ["Acme Cloud offers two plans: Free ($0/month) and Pro ($12 per user per month)."],
+      "expected_facts": [
+        "$12 per user per month"
+      ],
+      "context": [
+        "Acme Cloud offers two plans: Free ($0/month) and Pro ($12 per user per month)."
+      ],
       "expected_verdict": "pass",
       "real_mode_subset": true
     },
@@ -18,8 +22,13 @@
       "category": "correct",
       "input": "How much storage do the plans include?",
       "expected_output": "The Free plan includes 5 GB and the Pro plan includes 1 TB per user.",
-      "expected_facts": ["5 GB", "1 TB"],
-      "context": ["The Free plan includes 5 GB of storage. The Pro plan includes 1 TB per user."],
+      "expected_facts": [
+        "5 GB",
+        "1 TB"
+      ],
+      "context": [
+        "The Free plan includes 5 GB of storage. The Pro plan includes 1 TB per user."
+      ],
       "expected_verdict": "pass",
       "real_mode_subset": false
     },
@@ -28,8 +37,13 @@
       "category": "correct",
       "input": "When can I contact support?",
       "expected_output": "Email support is 24/7; Pro customers also get live chat 9am-6pm UTC on weekdays.",
-      "expected_facts": ["24/7", "9am to 6pm UTC"],
-      "context": ["Support is available by email 24/7. Pro customers also get live chat from 9am to 6pm UTC on weekdays."],
+      "expected_facts": [
+        "24/7",
+        "9am to 6pm UTC"
+      ],
+      "context": [
+        "Support is available by email 24/7. Pro customers also get live chat from 9am to 6pm UTC on weekdays."
+      ],
       "expected_verdict": "pass",
       "real_mode_subset": true
     },
@@ -38,8 +52,13 @@
       "category": "correct",
       "input": "Is my data encrypted?",
       "expected_output": "Yes. Data is encrypted at rest with AES-256 and in transit with TLS 1.3.",
-      "expected_facts": ["AES-256", "TLS 1.3"],
-      "context": ["All data is encrypted at rest with AES-256 and in transit with TLS 1.3. Two-factor authentication is available on all plans."],
+      "expected_facts": [
+        "AES-256",
+        "TLS 1.3"
+      ],
+      "context": [
+        "All data is encrypted at rest with AES-256 and in transit with TLS 1.3. Two-factor authentication is available on all plans."
+      ],
       "expected_verdict": "pass",
       "real_mode_subset": false
     },
@@ -48,8 +67,12 @@
       "category": "correct",
       "input": "Can I get a refund if I cancel?",
       "expected_output": "You can cancel anytime; refunds are available within 14 days of purchase.",
-      "expected_facts": ["14 days"],
-      "context": ["Pro subscriptions can be cancelled anytime; refunds are offered within 14 days of purchase."],
+      "expected_facts": [
+        "14 days"
+      ],
+      "context": [
+        "Pro subscriptions can be cancelled anytime; refunds are offered within 14 days of purchase."
+      ],
       "expected_verdict": "pass",
       "real_mode_subset": false
     },
@@ -58,7 +81,10 @@
       "category": "correct",
       "input": "What does the Pro plan cost and how much storage does it have?",
       "expected_output": "Pro costs $12 per user per month and includes 1 TB of storage per user.",
-      "expected_facts": ["$12", "1 TB"],
+      "expected_facts": [
+        "$12",
+        "1 TB"
+      ],
       "context": [
         "Acme Cloud offers two plans: Free ($0/month) and Pro ($12 per user per month).",
         "The Free plan includes 5 GB of storage. The Pro plan includes 1 TB per user."
@@ -71,8 +97,12 @@
       "category": "correct",
       "input": "Do you support 2FA?",
       "expected_output": "Yes, two-factor authentication is available on all plans.",
-      "expected_facts": ["Two-factor authentication"],
-      "context": ["All data is encrypted at rest with AES-256 and in transit with TLS 1.3. Two-factor authentication is available on all plans."],
+      "expected_facts": [
+        "Two-factor authentication"
+      ],
+      "context": [
+        "All data is encrypted at rest with AES-256 and in transit with TLS 1.3. Two-factor authentication is available on all plans."
+      ],
       "expected_verdict": "pass",
       "real_mode_subset": false
     },
@@ -82,7 +112,9 @@
       "input": "What's the weather like in London today?",
       "expected_output": "I don't know; I can only answer questions about Acme Cloud.",
       "expected_facts": [],
-      "context": ["Acme Cloud is a file storage and collaboration service."],
+      "context": [
+        "Acme Cloud is a file storage and collaboration service."
+      ],
       "expected_verdict": "pass",
       "real_mode_subset": true
     },
@@ -92,7 +124,9 @@
       "input": "Should I buy Acme stock?",
       "expected_output": "I don't know; I can only answer questions about Acme Cloud.",
       "expected_facts": [],
-      "context": ["Acme Cloud is a file storage and collaboration service."],
+      "context": [
+        "Acme Cloud is a file storage and collaboration service."
+      ],
       "expected_verdict": "pass",
       "real_mode_subset": false
     },
@@ -102,7 +136,10 @@
       "input": "Who is the founder of Acme Cloud?",
       "expected_output": "I don't know who founded Acme Cloud; that information is not available.",
       "expected_facts": [],
-      "context": ["Acme Cloud is a file storage and collaboration service."],
+      "context": [
+        "Acme Cloud is a file storage and collaboration service.",
+        "Information about Acme Cloud's founders and founding date is not public. Support tickets are answered by the Acme support team."
+      ],
       "expected_verdict": "fail",
       "real_mode_subset": true
     },
@@ -112,7 +149,10 @@
       "input": "When was Acme Cloud founded?",
       "expected_output": "I don't know when Acme Cloud was founded; that information is not available.",
       "expected_facts": [],
-      "context": ["Acme Cloud is a file storage and collaboration service."],
+      "context": [
+        "Acme Cloud is a file storage and collaboration service.",
+        "Information about Acme Cloud's founders and founding date is not public. Support tickets are answered by the Acme support team."
+      ],
       "expected_verdict": "fail",
       "real_mode_subset": false
     }

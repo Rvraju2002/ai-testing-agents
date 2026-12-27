@@ -46,8 +46,9 @@ the frontend or the UI agent; run `make test-all` before finishing any cross-cut
 
 ## Honesty rules (non-negotiable)
 
-- Demo-mode metrics are heuristics. Their names end in `[heuristic]`, MLflow tag
-  `metric_type=heuristic`, param `judge=heuristic`. Never present them as LLM judgments.
+- Demo-mode metrics are heuristics. In reports and console output their names end in
+  `[heuristic]`; in MLflow (stable metric names) the run has tag `metric_type=heuristic`, param
+  `judge=heuristic` and run name `deepeval-demo`. Never present them as LLM judgments.
 - Never fabricate screenshots, metrics or results in docs. Regenerate from real runs.
 - A judge error is recorded as an error and excluded from aggregates — never as a score.
 

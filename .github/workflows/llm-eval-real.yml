@@ -28,7 +28,7 @@ jobs:
       - name: Check secret
         run: |
           if [ -z "$LLM_API_KEY" ]; then echo "::error::Set the LLM_API_KEY repository secret"; exit 1; fi
-      - run: uv sync --python 3.12
+      - run: uv sync --locked --python 3.12
       - run: make test-llm-real
       - if: always()
         run: cat reports/llm/eval_report.md >> "$GITHUB_STEP_SUMMARY" || true

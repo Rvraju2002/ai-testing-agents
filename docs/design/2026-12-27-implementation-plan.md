@@ -10,7 +10,7 @@ by a Python orchestrator that logs to MLflow (3 experiments, parent/child runs).
 
 ## Global Constraints
 - No secrets committed; `.env`, `mlruns*`, `reports/`, `node_modules`, `.venv`, `test-results` git-ignored.
-- Heuristic metric names end in `[heuristic]`; MLflow param `judge=heuristic` in demo mode.
+- Heuristic metric names end in `[heuristic]` in reports; MLflow keeps stable names and marks runs with param `judge=heuristic` / tag `metric_type=heuristic`.
 - Real LLM: env `LLM_BASE_URL` (default `https://openrouter.ai/api/v1`), `LLM_API_KEY`, `LLM_MODEL`.
 - App port `8000` (`APP_URL` env override). MLflow UI port `5000`; tracking URI default `sqlite:///mlruns.db`.
 - Message max length 500 chars; empty/whitespace rejected with 422.

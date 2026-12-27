@@ -56,8 +56,14 @@ def chat(request: ChatRequest) -> ChatResponse:
     return ChatResponse(reply=reply, context=context, mode="demo")
 
 
+# Serve only built assets: never src/, package.json or node_modules/.
 if (FRONTEND_DIR / "dist").exists():
-    app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
+    app.mount("/static/dist", StaticFiles(directory=FRONTEND_DIR / "dist"), name="dist")
+
+
+@app.get("/static/styles.css", include_in_schema=False)
+def styles() -> FileResponse:
+    return FileResponse(FRONTEND_DIR / "styles.css", media_type="text/css")
 
 
 @app.get("/", include_in_schema=False)

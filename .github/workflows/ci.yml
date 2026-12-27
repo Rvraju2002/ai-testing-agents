@@ -42,7 +42,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          uv sync --python 3.12
+          uv sync --locked --python 3.12
           npm ci --prefix apps/demo-app/frontend
           npm ci --prefix agents/ui-test-agent
 

@@ -126,7 +126,7 @@ ai-testing-agents/
 |---|---|---|
 | Judge | Deterministic heuristics: custom DeepEval `BaseMetric` subclasses | DeepEval `AnswerRelevancyMetric`, `FaithfulnessMetric`, `HallucinationMetric`, `GEval`, judged by an LLM |
 | Needs | Nothing | `LLM_API_KEY` (OpenRouter, free models work) |
-| Labelling | Every metric is suffixed **`[heuristic]`**. MLflow `judge=heuristic`, `metric_type=heuristic` | MLflow `judge=<model id>`, `metric_type=llm-judge` |
+| Labelling | Reports and console suffix every metric with **`[heuristic]`**. In MLflow the metric names stay stable for comparisons; runs carry param `judge=heuristic`, tag `metric_type=heuristic` and run name `deepeval-demo` | MLflow param `judge=<model id>`, tag `metric_type=llm-judge`, run name `deepeval-real` |
 | Command | `make test-llm` | `make test-llm-real` |
 
 Heuristic scores are **never presented as LLM judgments**. They exist so the pipeline is free, deterministic and runnable by anyone, including CI.
@@ -237,7 +237,7 @@ Means `[heuristic]`: answer_relevancy **0.8258** · faithfulness **0.8182** · h
 |---|---|
 | ![MLflow orchestrator runs](docs/assets/mlflow-orchestrator-runs.png) | ![MLflow UI metrics](docs/assets/mlflow-ui-charts.png) |
 
-| LLM evaluation metrics across runs | One evaluation run: metrics, params, tags |
+| LLM evaluation metrics across runs (demo mode, heuristic judge) | One evaluation run: metrics, params, `judge=heuristic` tags |
 |---|---|
 | ![MLflow LLM charts](docs/assets/mlflow-llm-charts.png) | ![MLflow LLM run](docs/assets/mlflow-llm-run.png) |
 

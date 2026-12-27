@@ -133,3 +133,25 @@ def _crash_dataset(tmp_path: Path) -> Path:
         "id": "crash", "category": "failure", "input": "please crash",
         "expected_output": "-", "expected_facts": [], "context": [], "expected_verdict": "pass"}]}))
     return path
+
+
+def test_real_mode_does_not_retry_judge_calls(monkeypatch: pytest.MonkeyPatch, client: TestClient,
+                                              tmp_path: Path) -> None:
+    calls = []
+
+    class CountingMetric(ExplodingMetric):
+        def measure(self, test_case, *args, **kwargs):
+            calls.append(1)
+            raise ValueError("rate limited")
+
+    monkeypatch.setattr("agents.llm_eval_agent.runner.real_factory",
+                        lambda: ((lambda _c: {"faithfulness": CountingMetric()}), "fake-model"))
+    run_evaluation("real", "http://testserver", tmp_path, client=client, limit=1, sleep=lambda _s: None)
+    assert len(calls) == 1  # free judge models are rate-limited: one attempt per metric
+
+
+def test_hallucination_cases_have_contradicting_context() -> None:
+    # Real DeepEval HallucinationMetric only flags claims that CONTRADICT the context.
+    for case in load_dataset():
+        if case.category == "hallucination-trap":
+            assert any("not public" in c for c in case.context), case.id

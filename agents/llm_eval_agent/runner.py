@@ -181,6 +181,7 @@ def run_evaluation(
     elif mode == "real":
         factory, judge = real_factory()
         cases = [c for c in cases if c.real_mode_subset] if limit is None else cases
+        retries = 1  # free judge models are rate-limited; DeepEval already retries transient errors
     else:
         factory, judge = heuristic_factory, "heuristic"
     if limit is not None:
