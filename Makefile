@@ -4,7 +4,7 @@ PY := uv run --quiet python -W ignore
 export MLFLOW_DISABLE_AGENT_HINT := 1
 MLFLOW_URI ?= $(or $(MLFLOW_TRACKING_URI),sqlite:///mlruns.db)
 
-.PHONY: help setup build app test-ui test-llm test-llm-real test-all test-unit lint mlflow showcase clean
+.PHONY: help setup build app test-ui test-llm test-llm-real test-all test-unit lint codemap-fix mlflow showcase clean
 
 help:  ## Show available commands
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
@@ -36,10 +36,14 @@ test-all: build  ## Full workflow: app -> UI agent -> eval agent -> MLflow -> co
 test-unit:  ## Python unit + integration tests
 	uv run pytest
 
-lint:  ## Ruff + TypeScript type checks
+lint:  ## Ruff + TypeScript type checks + code-map link check
 	uv run ruff check .
+	uv run python scripts/check_codemap.py
 	cd agents/ui-test-agent && npx tsc --noEmit
 	cd apps/demo-app/frontend && npx tsc --noEmit -p .
+
+codemap-fix:  ## Update stale file:line links in skills and QA docs after a refactor
+	uv run python scripts/check_codemap.py --fix
 
 mlflow:  ## Open the MLflow dashboard on http://127.0.0.1:5000
 	uv run mlflow ui --backend-store-uri $(MLFLOW_URI) --port 5000

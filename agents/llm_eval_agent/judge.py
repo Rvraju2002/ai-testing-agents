@@ -21,6 +21,46 @@ class MissingApiKeyError(RuntimeError):
     pass
 
 
+class HallucinationRate(BaseMetric):
+    """Share of ground-truth contexts the answer CONTRADICTS (lower is better).
+
+    DeepEval 4.x scores HallucinationMetric the other way round: the share of contexts the
+    output agrees with (higher is better). This wrapper runs the real DeepEval metric and reports
+    the complement, so `hallucination` means the same thing in demo and real mode. It wraps rather
+    than subclasses because DeepEval looks up its prompt templates by class name.
+    """
+
+    def __init__(self, max_rate: float, **kwargs) -> None:
+        self.inner = HallucinationMetric(threshold=1 - max_rate, **kwargs)
+        self.max_rate = self.threshold = max_rate
+        self.score: float | None = None
+        self.reason: str | None = None
+        self.error: str | None = None
+        self.success: bool | None = None
+        self.async_mode = False
+        self.strict_mode = False
+        self.include_reason = False
+        self.verbose_mode = False
+        self.evaluation_model = self.inner.evaluation_model
+
+    def measure(self, test_case, *args, **kwargs) -> float:  # type: ignore[override]
+        agreement = self.inner.measure(test_case, *args, **kwargs)
+        self.error = self.inner.error
+        self.score = None if agreement is None else round(1 - agreement, 4)
+        self.success = self.is_successful()
+        return self.score  # type: ignore[return-value]
+
+    async def a_measure(self, test_case, *args, **kwargs) -> float:  # type: ignore[override]
+        return self.measure(test_case)
+
+    def is_successful(self) -> bool:
+        return self.error is None and self.score is not None and self.score <= self.max_rate
+
+    @property
+    def __name__(self) -> str:  # type: ignore[override]
+        return "Hallucination (contradiction rate)"
+
+
 def judge_model_name() -> str:
     return os.getenv("LLM_MODEL", DEFAULT_MODEL)
 
@@ -47,7 +87,7 @@ def real_metrics(judge: OpenRouterModel, thresholds: dict[str, float]) -> dict[s
     return {
         "answer_relevancy": AnswerRelevancyMetric(threshold=thresholds["answer_relevancy"], **common),
         "faithfulness": FaithfulnessMetric(threshold=thresholds["faithfulness"], **common),
-        "hallucination": HallucinationMetric(threshold=thresholds["hallucination"], **common),
+        "hallucination": HallucinationRate(max_rate=thresholds["hallucination"], **common),
         "correctness": GEval(
             name="Correctness",
             criteria=(

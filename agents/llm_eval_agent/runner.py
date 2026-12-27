@@ -27,7 +27,8 @@ AGGREGATE_NAMES = {
     "hallucination": "hallucination_score",
     "correctness": "correctness_score",
 }
-THRESHOLDS = {"answer_relevancy": 0.5, "faithfulness": 0.7, "hallucination": 0.5, "correctness": 0.5}
+# hallucination is a maximum (lower is better): any contradicted context in a 2-3 context case fails.
+THRESHOLDS = {"answer_relevancy": 0.5, "faithfulness": 0.7, "hallucination": 0.3, "correctness": 0.5}
 
 MetricFactory = Callable[[GoldenCase], dict[str, BaseMetric]]
 

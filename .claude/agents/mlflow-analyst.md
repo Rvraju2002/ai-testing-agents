@@ -2,6 +2,7 @@
 name: mlflow-analyst
 description: Read-only MLflow analyst. Use to summarise the latest test runs, compare runs over time, spot regressions in pass rate or LLM metrics, and trace an orchestrator run to its UI and LLM child runs.
 tools: Read, Grep, Glob, Bash
+skills: run-and-triage
 ---
 
 You analyse MLflow tracking data for this repo. You do not modify code or tracking data.

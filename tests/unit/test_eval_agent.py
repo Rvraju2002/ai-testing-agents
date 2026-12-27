@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 from deepeval.metrics import BaseMetric
+from deepeval.models import DeepEvalBaseLLM
 from deepeval.test_case import LLMTestCase
 from fastapi.testclient import TestClient
 
@@ -155,3 +156,41 @@ def test_hallucination_cases_have_contradicting_context() -> None:
     for case in load_dataset():
         if case.category == "hallucination-trap":
             assert any("not public" in c for c in case.context), case.id
+
+
+class StubJudge(DeepEvalBaseLLM):
+    def __init__(self):
+        super().__init__(model="stub")
+
+    def load_model(self):
+        return None
+
+    def generate(self, prompt, *args, **kwargs):
+        raise AssertionError("not called in this test")
+
+    async def a_generate(self, prompt, *args, **kwargs):
+        raise AssertionError("not called in this test")
+
+    def get_model_name(self):
+        return "stub"
+
+
+def test_real_hallucination_metric_reports_contradiction_rate(monkeypatch: pytest.MonkeyPatch) -> None:
+    # DeepEval 4.x HallucinationMetric scores the share of contexts the output AGREES with.
+    from deepeval.metrics import HallucinationMetric
+
+    from agents.llm_eval_agent.judge import HallucinationRate
+
+    def fake_measure(self, test_case, *args, **kwargs):
+        self.score = 0.5  # agrees with 1 of 2 contexts
+        return self.score
+
+    monkeypatch.setattr(HallucinationMetric, "measure", fake_measure)
+    metric = HallucinationRate(max_rate=0.3, model=StubJudge(), async_mode=False)
+    assert metric.measure(tc("x")) == 0.5  # contradicts 1 of 2 contexts
+    assert not metric.is_successful()
+    monkeypatch.setattr(HallucinationMetric, "measure",
+                        lambda self, *a, **k: setattr(self, "score", 1.0) or 1.0)
+    assert metric.measure(tc("x")) == 0.0 and metric.is_successful()
+    # DeepEval finds its prompt templates by class name: the judged metric must be the real class.
+    assert type(metric.inner) is HallucinationMetric
