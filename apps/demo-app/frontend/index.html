@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Acme Cloud Assistant</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <main class="chat" aria-label="Acme Cloud chat assistant">
+    <header class="chat__header">
+      <div>
+        <h1>Acme Cloud Assistant</h1>
+        <p class="chat__subtitle">Ask about plans, pricing, storage, support or security.</p>
+      </div>
+      <span class="badge" data-testid="mode-badge">…</span>
+    </header>
+
+    <section class="chat__messages" data-testid="message-list" aria-live="polite">
+      <p class="chat__empty" data-testid="empty-state">No messages yet. Try “How much is the Pro plan?”</p>
+    </section>
+
+    <div class="chat__error" data-testid="error-banner" role="alert" hidden></div>
+
+    <form class="chat__form" data-testid="chat-form" novalidate>
+      <label class="sr-only" for="chat-input">Message</label>
+      <textarea id="chat-input" data-testid="chat-input" rows="2" maxlength="600"
+        placeholder="Type your question…"></textarea>
+      <div class="chat__actions">
+        <span class="counter" data-testid="char-counter">0 / 500</span>
+        <button type="button" class="btn btn--ghost" data-testid="clear-button">Clear</button>
+        <button type="submit" class="btn" data-testid="send-button">Send</button>
+      </div>
+    </form>
+  </main>
+  <script type="module" src="/static/dist/app.js"></script>
+</body>
+</html>
