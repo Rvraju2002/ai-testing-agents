@@ -99,7 +99,7 @@ ai-testing-agents/
 │   ├── llm_eval_agent/       # DeepEval: heuristic + LLM-judged metrics, runner, CLI
 │   └── orchestrator/         # App lifecycle, steps, MLflow tracking, combined report
 ├── evaluations/datasets/     # Golden Q&A set with expected verdicts
-├── tests/{unit,integration}/ # 31 pytest tests for backend, eval agent, orchestrator, MLflow
+├── tests/{unit,integration}/ # 35 pytest tests for backend, eval agent, orchestrator, MLflow
 ├── docs/                     # Design doc, implementation plan, screenshots, demo video
 ├── .claude/agents/           # Specialist Claude Code subagents
 ├── .github/workflows/        # CI (no secrets) + manual real-LLM evaluation
@@ -259,7 +259,7 @@ orchestrator    ui_passed · llm_passed · *_duration   (+ tags overall_status, 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push and pull request to `main`:
 
 1. Installs uv (Python 3.12), Node 24 and Playwright Chromium.
-2. Runs `make lint` (ruff + tsc) and `make test-unit` (31 tests).
+2. Runs `make lint` (ruff + tsc) and `make test-unit` (35 tests).
 3. Runs `make test-all`: the app, both agents (**demo mode, no API keys**) and MLflow logging.
 4. Writes the combined report and eval table to the **job summary**.
 5. Uploads `reports/` (Playwright HTML report, eval JSON) and the MLflow data as artifacts.
