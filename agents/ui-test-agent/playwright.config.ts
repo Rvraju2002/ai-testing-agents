@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const APP_URL = process.env.APP_URL ?? "http://127.0.0.1:8000";
-const REPORT_DIR = "../../reports/ui";
+const REPORT_DIR = process.env.PW_REPORT_DIR ?? "../../reports/ui";
 
 export default defineConfig({
   testDir: "./tests",
