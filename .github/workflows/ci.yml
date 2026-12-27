@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Lint, unit tests & agent workflow (demo mode)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: "true"
+      MLFLOW_DISABLE_AGENT_HINT: "1"
+      # Optional: set the MLFLOW_TRACKING_URI repository secret to log to a persistent server.
+      # Without it, MLflow writes to a SQLite file inside this ephemeral runner, uploaded below.
+      MLFLOW_TRACKING_URI: ${{ secrets.MLFLOW_TRACKING_URI || 'sqlite:///mlruns.db' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            apps/demo-app/frontend/package-lock.json
+            agents/ui-test-agent/package-lock.json
+
+      - name: Install dependencies
+        run: |
+          uv sync --python 3.12
+          npm ci --prefix apps/demo-app/frontend
+          npm ci --prefix agents/ui-test-agent
+
+      - name: Install Playwright browser
+        working-directory: agents/ui-test-agent
+        run: npx playwright install --with-deps chromium
+
+      - name: Build demo app frontend
+        run: make build
+
+      - name: Lint & type-check
+        run: make lint
+
+      - name: Unit & integration tests
+        run: make test-unit
+
+      - name: Run all agents (orchestrator, demo mode — no API keys)
+        run: make test-all
+
+      - name: Publish combined report to job summary
+        if: always()
+        run: |
+          if [ -f reports/combined_report.md ]; then
+            cat reports/combined_report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -f reports/llm/eval_report.md ]; then
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            cat reports/llm/eval_report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: reports/
+          retention-days: 14
+
+      - name: Upload MLflow tracking data
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mlflow-tracking
+          path: |
+            mlruns.db
+            mlruns/
+          if-no-files-found: ignore
+          retention-days: 14

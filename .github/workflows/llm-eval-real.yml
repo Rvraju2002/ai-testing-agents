@@ -1,0 +1,42 @@
+name: LLM Eval (real judge, manual)
+
+# Optional, manual only. Never runs on push/PR, so default CI needs no credentials.
+# Requires the repository secret LLM_API_KEY (e.g. an OpenRouter key).
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Judge model id (OpenRouter)"
+        required: false
+        default: "meta-llama/llama-3.3-70b-instruct:free"
+
+permissions:
+  contents: read
+
+jobs:
+  real-eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MLFLOW_DISABLE_AGENT_HINT: "1"
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      LLM_MODEL: ${{ inputs.model }}
+      MLFLOW_TRACKING_URI: ${{ secrets.MLFLOW_TRACKING_URI || 'sqlite:///mlruns.db' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Check secret
+        run: |
+          if [ -z "$LLM_API_KEY" ]; then echo "::error::Set the LLM_API_KEY repository secret"; exit 1; fi
+      - run: uv sync --python 3.12
+      - run: make test-llm-real
+      - if: always()
+        run: cat reports/llm/eval_report.md >> "$GITHUB_STEP_SUMMARY" || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-llm-eval
+          path: |
+            reports/
+            mlruns.db
+          if-no-files-found: ignore
